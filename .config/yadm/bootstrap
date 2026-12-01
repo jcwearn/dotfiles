@@ -2,7 +2,7 @@
 # Run by `yadm bootstrap` (and offered after `yadm clone`). Safe to re-run.
 #   SKIP_BREW=1          skip Homebrew install / brew bundle
 #   SKIP_ITERM=1         skip pointing iTerm2 at ~/.config/iterm2
-#   SKIP_AGENT_CONFIG=1  skip cloning/linking jcwearn/agent-config
+#   SKIP_AGENT_CONFIG=1  skip cloning jcwearn/agent-config into ~/.claude
 set -euo pipefail
 
 log() { echo "[bootstrap] $*"; }
@@ -53,44 +53,15 @@ setup_agent_config() {
     return 0
   fi
 
-  local repo="${HOME}/.agent-config"
-  if [ -d "$repo/.git" ]; then
-    git -C "$repo" pull --ff-only
+  # A second yadm repo whose work tree is ~/.claude (the `yac` alias in .zshrc).
+  local repo="${HOME}/.local/share/yadm/agent-config.git"
+  if [ -d "$repo" ]; then
+    yadm --yadm-repo "$repo" pull --ff-only
   else
-    log "Cloning agent-config"
-    git clone git@github.com:jcwearn/agent-config.git "$repo"
-  fi
-
-  mkdir -p "${HOME}/.claude/skills"
-  local skill
-  for skill in "$repo"/skills/*/; do
-    [ -d "$skill" ] || continue
-    ln -sf "${skill%/}" "${HOME}/.claude/skills/$(basename "$skill")"
-  done
-
-  local claude_md="${HOME}/.claude/CLAUDE.md"
-  if [ ! -e "$claude_md" ]; then
-    {
-      echo "# Agent Rules"
-      echo
-      local rule
-      for rule in "$repo"/rules/*.md; do
-        [ -e "$rule" ] || continue
-        echo "@${rule/#$HOME/~}"
-      done
-    } >"$claude_md"
-    log "Created $claude_md importing agent-config rules"
-  fi
-
-  if command -v jq >/dev/null; then
-    local settings="${HOME}/.claude/settings.json"
-    local merged
-    merged="$(mktemp)"
-    jq -s '.[0] * .[1]' <(cat "$settings" 2>/dev/null || echo '{}') "$repo/settings.json" >"$merged"
-    mv "$merged" "$settings"
-    log "Merged agent-config settings into $settings"
-  else
-    log "jq not found, skipping settings.json merge (re-run bootstrap after installing jq)"
+    log "Cloning agent-config into ~/.claude"
+    mkdir -p "${HOME}/.claude"
+    yadm --yadm-repo "$repo" clone -w "${HOME}/.claude" --no-bootstrap git@github.com:jcwearn/agent-config.git
+    log "If files in ~/.claude already existed, compare them with 'yac status' / 'yac diff'"
   fi
 }
 
@@ -119,10 +90,23 @@ setup_iterm() {
   log "In iTerm2: Settings > General > Settings, set 'Save changes' to Automatically"
 }
 
+setup_claude() {
+  # Claude Code's hooks in ~/.claude/settings.json call iTerm2's status script.
+  local src="/Applications/iTerm.app/Contents/Resources/utilities/cc-status"
+  local dst="${HOME}/.config/iterm2/cc-status"
+  if [ ! -x "$src" ]; then
+    log "iTerm2's cc-status not found; Claude Code status hooks will be no-ops"
+    return 0
+  fi
+  ln -sfn "$src" "$dst"
+  log "Linked $dst for Claude Code hooks"
+}
+
 install_brew
 install_oh_my_zsh
 ensure_zshrc_local
 setup_agent_config
 setup_iterm
+setup_claude
 
 log "Done. Open a new shell to pick up changes."

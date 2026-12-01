@@ -120,6 +120,10 @@ brew "yadm"
 brew "cloudflare/cloudflare/cf-terraforming", trusted: true
 # Terraform (removed from homebrew-core after the BUSL relicense; official HashiCorp tap)
 brew "hashicorp/tap/terraform", trusted: true
+# Language servers for the Claude Code LSP plugins
+brew "gopls"
+brew "pyright"
+brew "typescript-language-server"
 # A fast, cross-platform build tool inspired by Make, designed for modern workflows.
 cask "go-task/tap/go-task", trusted: true
 # Linter for Terraform files (distributed as a cask from the project's own tap)
