@@ -39,6 +39,8 @@ yadm push
 
 To track a new file: `yadm add ~/.config/foo/config`. yadm only tracks files you add, and `yadm status` doesn't list untracked files in `~`.
 
+New shells check whether either repo (dotfiles, agent-config) is behind `origin/main`, the way oh-my-zsh offers its updates, and ask before pulling. They also say when a repo is on a branch other than `main`. `origin/main` is fetched in the background at most once a day, over HTTPS so the SSH agent isn't asked. A declined update stays quiet until `origin/main` moves again. Set `YADM_UPDATE_DISABLE=1` in `~/.zshrc.local` to turn it off. [`~/.config/yadm/update-check.zsh`](../.config/yadm/update-check.zsh)
+
 PR workflow:
 
 ```sh
