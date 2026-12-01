@@ -70,6 +70,9 @@ export PATH="$HOME/.local/bin:$PATH"
 # Machine-local secrets/overrides (untracked).
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
 
+# Offer to pull dotfiles/agent-config when origin/main has moved (like omz's update prompt).
+[ -f ~/.config/yadm/update-check.zsh ] && source ~/.config/yadm/update-check.zsh
+
 # Loads a project's .envrc on cd (e.g. wedding-hq's service token from .env).
 # Keep this last: direnv wants to run after anything else that edits the prompt hooks.
 command -v direnv >/dev/null && eval "$(direnv hook zsh)"
