@@ -22,6 +22,8 @@ brew "ansible"
 brew "asdf"
 # Stream processor for mundane tasks written in Go
 brew "benthos"
+# Secure and free password manager for all of your devices
+brew "bitwarden-cli"
 # Command-line tool to manage cert-manager
 brew "cmctl"
 # GNU File, Shell, and Text utilities
