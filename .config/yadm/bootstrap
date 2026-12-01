@@ -63,6 +63,22 @@ setup_agent_config() {
     yadm --yadm-repo "$repo" clone -w "${HOME}/.claude" --no-bootstrap git@github.com:jcwearn/agent-config.git
     log "If files in ~/.claude already existed, compare them with 'yac status' / 'yac diff'"
   fi
+
+  install_claude_plugins
+}
+
+install_claude_plugins() {
+  # Install the plugins ~/.claude/settings.json enables (the LSP plugins need
+  # the language servers from ~/.Brewfile). Re-installing is a no-op.
+  if ! command -v claude >/dev/null || ! command -v jq >/dev/null; then
+    log "claude or jq not found, skipping Claude Code plugins (re-run bootstrap after installing them)"
+    return 0
+  fi
+  local plugin
+  jq -r '.enabledPlugins // {} | to_entries[] | select(.value) | .key' "${HOME}/.claude/settings.json" |
+    while read -r plugin; do
+      claude plugin install "$plugin" --scope user >/dev/null && log "Claude Code plugin $plugin installed"
+    done
 }
 
 setup_iterm() {

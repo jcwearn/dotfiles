@@ -1,8 +1,10 @@
 # dotfiles
 
-zsh (oh-my-zsh), git, and iTerm2 config for macOS, managed with [yadm](https://yadm.io). This repo's work tree is `$HOME`, so every file here lives at the same path under `~`.
+zsh (oh-my-zsh), git, iTerm2 and Claude Code setup for macOS, managed with [yadm](https://yadm.io). This repo's work tree is `$HOME`, so every file here lives at the same path under `~`.
 
 ## New machine
+
+Both this repo and agent-config clone over SSH, so set up the Bitwarden SSH agent first (see [SSH keys](#whats-not-in-the-repo)) and check `ssh -T git@github.com`.
 
 ```sh
 # install Homebrew first if needed: https://brew.sh
@@ -17,9 +19,9 @@ When `yadm clone` offers to run the bootstrap, say yes. To run it later, use `ya
 - installs Homebrew if missing, then asks before running `brew bundle --global` against `~/.Brewfile`
 - clones oh-my-zsh into `~/.oh-my-zsh` if missing
 - creates an empty `~/.zshrc.local`
-- clones/pulls [`jcwearn/agent-config`](https://github.com/jcwearn/agent-config) as a second yadm repo checked out into `~/.claude/` (see below)
-- links iTerm2's `cc-status` script for the Claude Code status hooks
+- clones/pulls [`jcwearn/agent-config`](https://github.com/jcwearn/agent-config) as a second yadm repo checked out into `~/.claude/` (see below), then installs the Claude Code plugins its `settings.json` enables (skipped if `claude` isn't installed yet)
 - points iTerm2 at `~/.config/iterm2` for its settings
+- links iTerm2's `cc-status` script for the Claude Code status hooks
 
 Set `SKIP_BREW=1`, `SKIP_AGENT_CONFIG=1`, or `SKIP_ITERM=1` to skip those steps.
 
@@ -55,15 +57,7 @@ gh pr create -R jcwearn/dotfiles
 
 ## agent-config
 
-[`jcwearn/agent-config`](https://github.com/jcwearn/agent-config) holds global Claude Code policy (rules, skills, `settings.json`, `statusline.sh`). It stays its own repo, separate from this one, since it's a different concern from shell/git/editor identity. It's managed with yadm too, as a second repo whose work tree is `~/.claude` instead of `~`:
-
-```sh
-yadm --yadm-repo ~/.local/share/yadm/agent-config.git clone -w ~/.claude git@github.com:jcwearn/agent-config.git
-```
-
-Bootstrap runs that clone (or a pull, on reruns). The `yac` alias in `.zshrc` is `yadm` pointed at that repo, so it works the same way: edit files in `~/.claude`, then `yac status`, `yac diff`, `yac add`, `yac commit`, `yac push`. Settings changed through Claude Code show up in `yac diff`. Skills installed by other tools stay untracked and out of `yac status`.
-
-If `~/.claude` already has files when you clone, yadm keeps the local versions; check `yac status` and take the repo's with `yac checkout -- ~/.claude`.
+[`jcwearn/agent-config`](https://github.com/jcwearn/agent-config) holds global Claude Code config (rules, skills, `settings.json`, `statusline.sh`). It stays its own repo, separate from this one, since it's a different concern from shell/git/editor identity. It's a second yadm repo whose work tree is `~/.claude` instead of `~`, and the `yac` alias in `.zshrc` is `yadm` pointed at it: `yac status`, `yac diff`, `yac commit`, `yac push`. Its [README](https://github.com/jcwearn/agent-config/blob/main/.github/README.md) covers the rest.
 
 ## iTerm2
 
