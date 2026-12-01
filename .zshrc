@@ -30,6 +30,7 @@ source $ZSH/oh-my-zsh.sh
 # For a full list of active aliases, run `alias`.
 alias ls="ls -lartGh"
 alias k=kubectl
+alias yac="yadm --yadm-repo $HOME/.local/share/yadm/agent-config.git"  # agent-config, work tree ~/.claude
 
 export TERM=xterm-256color
 export EDITOR=emacs

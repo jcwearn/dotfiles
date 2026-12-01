@@ -17,7 +17,8 @@ When `yadm clone` offers to run the bootstrap, say yes. To run it later, use `ya
 - installs Homebrew if missing, then asks before running `brew bundle --global` against `~/.Brewfile`
 - clones oh-my-zsh into `~/.oh-my-zsh` if missing
 - creates an empty `~/.zshrc.local`
-- clones/pulls [`jcwearn/agent-config`](https://github.com/jcwearn/agent-config) into `~/.agent-config` and links it into `~/.claude/` (see below)
+- clones/pulls [`jcwearn/agent-config`](https://github.com/jcwearn/agent-config) as a second yadm repo checked out into `~/.claude/` (see below)
+- links iTerm2's `cc-status` script for the Claude Code status hooks
 - points iTerm2 at `~/.config/iterm2` for its settings
 
 Set `SKIP_BREW=1`, `SKIP_AGENT_CONFIG=1`, or `SKIP_ITERM=1` to skip those steps.
@@ -54,11 +55,15 @@ gh pr create -R jcwearn/dotfiles
 
 ## agent-config
 
-[`jcwearn/agent-config`](https://github.com/jcwearn/agent-config) holds global Claude Code policy (rules, skills, `settings.json`) and is kept as its own repo, separate from this one, since it's a different concern from shell/git/editor identity. Bootstrap clones it to `~/.agent-config` and, on every rerun:
+[`jcwearn/agent-config`](https://github.com/jcwearn/agent-config) holds global Claude Code policy (rules, skills, `settings.json`, `statusline.sh`). It stays its own repo, separate from this one, since it's a different concern from shell/git/editor identity. It's managed with yadm too, as a second repo whose work tree is `~/.claude` instead of `~`:
 
-- symlinks each `~/.agent-config/skills/<name>` into `~/.claude/skills/<name>`
-- creates `~/.claude/CLAUDE.md` importing every `~/.agent-config/rules/*.md` file, but only if `~/.claude/CLAUDE.md` doesn't already exist
-- merges `~/.agent-config/settings.json` into `~/.claude/settings.json` (via `jq`; machine-local keys like `theme`/`tui` are preserved, agent-config's keys win on conflict)
+```sh
+yadm --yadm-repo ~/.local/share/yadm/agent-config.git clone -w ~/.claude git@github.com:jcwearn/agent-config.git
+```
+
+Bootstrap runs that clone (or a pull, on reruns). The `yac` alias in `.zshrc` is `yadm` pointed at that repo, so it works the same way: edit files in `~/.claude`, then `yac status`, `yac diff`, `yac add`, `yac commit`, `yac push`. Settings changed through Claude Code show up in `yac diff`. Skills installed by other tools stay untracked and out of `yac status`.
+
+If `~/.claude` already has files when you clone, yadm keeps the local versions; check `yac status` and take the repo's with `yac checkout -- ~/.claude`.
 
 ## iTerm2
 
