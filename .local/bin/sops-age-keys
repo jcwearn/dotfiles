@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Print the age identities kept in the Secrets Manager project "workstation",
+# one per secret whose key starts with "age.", for sops to read through
+# SOPS_AGE_KEY_CMD. Output goes to sops's pipe, never to a terminal on purpose.
+set -euo pipefail
+
+project="$(bws-mac project list -o json | jq -r '.[] | select(.name == "workstation") | .id')"
+[ -n "$project" ] || { echo "sops-age-keys: no Secrets Manager project 'workstation' visible" >&2; exit 1; }
+
+bws-mac secret list "$project" -o json \
+  | jq -r '.[] | select(.key | startswith("age.")) | .value'
