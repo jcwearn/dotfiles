@@ -64,6 +64,7 @@ command -v kubectl >/dev/null && source <(kubectl completion zsh)
 
 export SOPS_AGE_KEY_FILE=$HOME/.age/age.key
 export AGE_PUBLIC_KEY=age1ssrlddcqe0jrh2g3038538wuk6uzegz49gyvak2elm7rh2ccj3pq8vnz7t
+export SOPS_AGE_KEY_CMD=sops-age-keys
 
 export PATH="$HOME/.local/bin:$PATH"
 
