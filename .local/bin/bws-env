@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Run one command with the Secrets Manager values whose key starts with
+# "<prefix>." in the project "workstation", each exported under the rest of its
+# key name:
+#
+#   bws-env truenas-infra -- './scripts/tf.sh plan'
+#
+# gives that command TRUENAS_API_KEY from the secret "truenas-infra.TRUENAS_API_KEY",
+# and nothing from any other prefix. A per-repo project would do the same with
+# `bws run`, but the plan allows three projects and all three are in use.
+#
+# Values reach only the command's environment: never argv, a file or the calling
+# shell. The access token stays inside bws-mac's own bws process.
+set -euo pipefail
+
+if [ $# -lt 3 ] || [ "$2" != -- ]; then
+  echo "usage: bws-env <prefix> -- '<command>'" >&2
+  exit 2
+fi
+prefix=$1
+shift 2
+
+project="$(bws-mac project list -o json | jq -r '.[] | select(.name == "workstation") | .id')"
+[ -n "$project" ] || { echo "bws-env: no Secrets Manager project 'workstation' visible" >&2; exit 1; }
+
+n=0
+while IFS= read -r -d '' name && IFS= read -r -d '' value; do
+  if [[ ! $name =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+    echo "bws-env: '$prefix.$name' is not a valid variable name" >&2
+    exit 1
+  fi
+  export "$name=$value"
+  n=$((n + 1))
+done < <(bws-mac secret list "$project" -o json \
+  | jq -j --arg p "$prefix." '.[] | select(.key | startswith($p)) | (.key | ltrimstr($p)), "\u0000", .value, "\u0000"')
+unset name value
+
+[ "$n" -gt 0 ] || { echo "bws-env: no secrets with the prefix '$prefix.' in 'workstation'" >&2; exit 1; }
+
+exec sh -c "$*"
