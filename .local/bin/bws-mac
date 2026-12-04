@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# bws, authenticated as this Mac's read-only Secrets Manager machine account.
+#
+# The access token lives in the login Keychain (generic password, service
+# "bws-macbook"), never in a file, argv or the shell's environment. It is read
+# here and exported only to the bws process this script execs.
+#
+# `bws-mac run ... -- CMD` unsets the token before CMD runs, so the command
+# gets the project's secrets but not the credential that fetched them.
+set -euo pipefail
+
+if ! BWS_ACCESS_TOKEN="$(security find-generic-password -s bws-macbook -a "$USER" -w 2>/dev/null)"; then
+  echo "bws-mac: no Keychain item 'bws-macbook' for $USER." >&2
+  echo "  Add it with: security add-generic-password -s bws-macbook -a \"\$USER\" -w" >&2
+  exit 1
+fi
+export BWS_ACCESS_TOKEN
+
+if [ "${1:-}" = run ]; then
+  out=()
+  seen=0
+  for a in "$@"; do
+    out+=("$a")
+    if [ "$a" = -- ] && [ $seen = 0 ]; then out+=("unset BWS_ACCESS_TOKEN;"); seen=1; fi
+  done
+  [ $seen = 1 ] || { echo "bws-mac run: put the command after --" >&2; exit 2; }
+  exec bws "${out[@]}"
+fi
+
+exec bws "$@"
