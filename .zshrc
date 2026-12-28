@@ -65,6 +65,7 @@ command -v kubectl >/dev/null && source <(kubectl completion zsh)
 export SOPS_AGE_KEY_CMD=sops-age-keys
 
 export PATH="$HOME/.local/bin:$PATH"
+export PATH="$PATH:$HOME/go/bin"  # binaries from `go install`
 
 # Machine-local secrets/overrides (untracked).
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
